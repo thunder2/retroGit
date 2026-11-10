@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 #include <atomic>
-#include <filesystem>
+#include "rs_filesystem.h"
 
 #include "gui/RetroGitNotify.h"
 #include "p3Git.h"
@@ -99,7 +99,7 @@ bool findPackFile(const RsFileHash &hash, const std::string &name, uint64_t size
         return false;
     const std::string candidate = rsFiles->getDownloadDirectory() + "/" + name;
     std::error_code ec;
-    const auto found = std::filesystem::file_size(std::filesystem::u8path(candidate), ec);
+    const auto found = fs::file_size(fs::u8path(candidate), ec);
     if (ec || found != size) return false;
     path = candidate;
     return true;
@@ -1351,10 +1351,10 @@ void p3Git::startOfflineJob(const RsGxsGroupId &groupId)
         // The local copy is only a cache of the published updates. A broken one
         // (e.g. from an interrupted clone) is moved aside and rebuilt.
         std::error_code ec;
-        const auto bare = std::filesystem::u8path(barePath);
-        if (std::filesystem::exists(bare, ec)) {
-            const auto aside = std::filesystem::u8path(barePath + ".broken-" + std::to_string(time(nullptr)));
-            std::filesystem::rename(bare, aside, ec);
+        const auto bare = fs::u8path(barePath);
+        if (fs::exists(bare, ec)) {
+            const auto aside = fs::u8path(barePath + ".broken-" + std::to_string(time(nullptr)));
+            fs::rename(bare, aside, ec);
             std::cerr << "p3Git: " << label << ": moved broken local repository to " << aside.u8string()
                       << (ec ? " failed: " + ec.message() : std::string()) << std::endl;
         }
